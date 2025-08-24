@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supplier Dashboard - Disaster Response Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emergency: '#dc2626',
+                        warning: '#f59e0b',
+                        success: '#059669',
+                        primary: '#1e40af',
+                        secondary: '#7c3aed'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 hover:scale-105 transition-transform cursor-pointer">
+                        <h1 class="text-xl font-bold text-primary">Supplier Dashboard</h1>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="relative">
+                        <button id="notificationsBtn" class="p-2 text-gray-600 hover:text-primary" title="Notifications">
+                            <i class="fas fa-bell group-hover:scale-110 transition-transform animate-float"></i>
+                            <span id="notificationCount" class="absolute -top-1 -right-1 bg-emergency text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">3</span>
+                        </button>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <img id="userAvatar" class="h-8 w-8 rounded-full bg-primary text-white flex items-center justify-center" src="#" alt="User">
+                        <span id="userName" class="text-sm font-medium text-gray-700">Supplier Dashboard</span>
+                        <a href="../index.html" class="text-gray-600 hover:text-primary transition-all hover:scale-105 hover:shadow-lg" title="Back to Home">
+                            <i class="fas fa-home group-hover:scale-110 transition-transform animate-float"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="flex h-screen">
+        <!-- Mobile Menu Button -->
+        <button id="mobileMenuBtn" class="lg:hidden fixed top-4 left-4 z-50 bg-white p-2 rounded-lg shadow-lg hover:bg-gray-100 transition-colors" title="Open Menu" aria-label="Open navigation menu">
+            <i class="fas fa-bars text-gray-700 animate-float"></i>
+        </button>
+
+        <!-- Sidebar -->
+        <aside id="sidebar" class="sidebar lg:translate-x-0 -translate-x-full lg:relative">
+            <div class="sidebar-header">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h2 class="text-lg font-semibold">Supplier Portal</h2>
+                        <p class="text-sm text-gray-400">Disaster Response Hub</p>
+                    </div>
+                    <button id="closeSidebarBtn" class="lg:hidden text-gray-400 hover:text-white transition-colors" title="Close Menu" aria-label="Close navigation menu">
+                        <i class="fas fa-times text-xl animate-float"></i>
+                    </button>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#dashboard" class="sidebar-nav-item active" data-section="dashboard">
+                    <i class="fas fa-tachometer-alt group-hover:scale-110 transition-transform animate-float"></i>
+                    Dashboard
+                </a>
+                <a href="#requests" class="sidebar-nav-item" data-section="requests">
+                    <i class="fas fa-clipboard-list group-hover:scale-110 transition-transform animate-float"></i>
+                    Resource Requests
+                </a>
+                <a href="#inventory" class="sidebar-nav-item" data-section="inventory">
+                    <i class="fas fa-boxes group-hover:scale-110 transition-transform animate-float"></i>
+                    Inventory Management
+                </a>
+                <a href="#fulfillment" class="sidebar-nav-item" data-section="fulfillment">
+                    <i class="fas fa-truck group-hover:scale-110 transition-transform animate-float"></i>
+                    Fulfillment
+                </a>
+                <a href="#orders" class="sidebar-nav-item" data-section="orders">
+                    <i class="fas fa-shopping-cart group-hover:scale-110 transition-transform animate-float"></i>
+                    Orders
+                </a>
+                <a href="#delivery" class="sidebar-nav-item" data-section="delivery">
+                    <i class="fas fa-route group-hover:scale-110 transition-transform animate-float"></i>
+                    Delivery Tracking
+                </a>
+                <a href="#reports" class="sidebar-nav-item" data-section="reports">
+                    <i class="fas fa-chart-bar group-hover:scale-110 transition-transform animate-float"></i>
+                    Reports
+                </a>
+                <a href="#communications" class="sidebar-nav-item" data-section="communications">
+                    <i class="fas fa-comments group-hover:scale-110 transition-transform animate-float"></i>
+                    Communications
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Mobile Sidebar Overlay -->
+        <div id="sidebarOverlay" class="lg:hidden fixed inset-0 bg-black bg-opacity-50 z-40 hidden"></div>
+
+        <!-- Main Content -->
+        <main class="main-content lg:flex-1">
+            <!-- Emergency Alert Banner -->
+            <div id="emergencyAlert" class="emergency-alert hidden">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <i class="fas fa-exclamation-triangle mr-3 group-hover:scale-110 transition-transform animate-float"></i>
+                        <span id="alertMessage">Emergency alert message</span>
+                    </div>
+                    <button id="closeAlert" class="text-white hover:text-gray-200" title="Close Alert">
+                        <i class="fas fa-times group-hover:scale-110 transition-transform animate-float"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="section active animate-fade-in">
+                <div class="mb-6">
+                    <h1 class="text-3xl font-bold text-gray-900">Supplier Dashboard</h1>
+                    <p class="text-gray-600">Manage resource requests and fulfillment</p>
+                </div>
+
+                <!-- Key Metrics -->
+                <div class="metrics-grid">
+                    <div class="metric-card emergency animate-scale-in">
+                        <div class="metric-value" id="pendingRequests">12</div>
+                        <div class="metric-label">Pending Requests</div>
+                        <div class="metric-change negative">
+                            <i class="fas fa-arrow-up mr-1 group-hover:scale-110 transition-transform animate-float"></i>
+                            +3 from yesterday
+                        </div>
+                    </div>
+                    <div class="metric-card warning animate-scale-in">
+                        <div class="metric-value" id="inventoryItems">156</div>
+                        <div class="metric-label">Inventory Items</div>
+                        <div class="metric-change positive">
+                            <i class="fas fa-arrow-up mr-1 group-hover:scale-110 transition-transform animate-float"></i>
+                            +8 from yesterday
+                        </div>
+                    </div>
+                    <div class="metric-card success animate-scale-in">
+                        <div class="metric-value" id="fulfilledOrders">89</div>
+                        <div class="metric-label">Fulfilled Orders</div>
+                        <div class="metric-change positive">
+                            <i class="fas fa-arrow-up mr-1 group-hover:scale-110 transition-transform animate-float"></i>
+                            +15 this week
+                        </div>
+                    </div>
+                    <div class="metric-card animate-scale-in">
+                        <div class="metric-value" id="deliveryTime">2.5</div>
+                        <div class="metric-label">Avg Delivery Time (hrs)</div>
+                        <div class="metric-change positive">
+                            <i class="fas fa-arrow-down mr-1 group-hover:scale-110 transition-transform animate-float"></i>
+                            -0.3 from yesterday
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="charts-container">
+                    <div class="chart-card">
+                        <h3 class="chart-title">Request Trends</h3>
+                        <canvas id="requestChart" width="400" height="200"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3 class="chart-title">Inventory Levels</h3>
+                        <canvas id="inventoryChart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="custom-card">
+                    <div class="card-header">
+                        <h3 class="text-lg font-semibold">Quick Actions</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <button class="btn-custom btn-primary hover:animate-pulse-glow" onclick="viewRequests()">
+                                <i class="fas fa-clipboard-list mr-2 group-hover:scale-110 transition-transform animate-float"></i>
+                                View Requests
+                            </button>
+                            <button class="btn-custom btn-secondary hover:animate-pulse-glow" onclick="manageInventory()">
+                                <i class="fas fa-boxes mr-2 group-hover:scale-110 transition-transform animate-float"></i>
+                                Manage Inventory
+                            </button>
+                            <button class="btn-custom btn-warning hover:animate-pulse-glow" onclick="trackDeliveries()">
+                                <i class="fas fa-truck mr-2 group-hover:scale-110 transition-transform animate-float"></i>
+                                Track Deliveries
+                            </button>
+                            <button class="btn-custom btn-success hover:animate-pulse-glow" onclick="generateReports()">
+                                <i class="fas fa-chart-bar mr-2 group-hover:scale-110 transition-transform animate-float"></i>
+                                Generate Reports
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Resource Requests Section -->
+            <section id="requests" class="section hidden animate-fade-in">
+                <div class="mb-6">
+                    <h1 class="text-3xl font-bold text-gray-900">Resource Requests</h1>
+                    <p class="text-gray-600">Review and process resource requests</p>
+                </div>
+
+                <div class="custom-card">
+                    <div class="card-header">
+                        <div class="flex justify-between items-center">
+                            <h3 class="text-lg font-semibold">Pending Requests</h3>
+                            <button class="btn-custom btn-primary hover:animate-pulse-glow" onclick="refreshRequests()">
+                                <i class="fas fa-sync-alt mr-2 group-hover:scale-110 transition-transform animate-float"></i>
+                                Refresh
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="requestsList">
+                            <!-- Requests will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Inventory Management Section -->
+            <section id="inventory" class="section hidden animate-fade-in">
+                <div class="mb-6">
+                    <h1 class="text-3xl font-bold text-gray-900">Inventory Management</h1>
+                    <p class="text-gray-600">Manage your inventory and stock levels</p>
+                </div>
+
+                <div class="custom-card">
+                    <div class="card-header">
+                        <div class="flex justify-between items-center">
+                            <h3 class="text-lg font-semibold">Current Inventory</h3>
+                            <button class="btn-custom btn-primary hover:animate-pulse-glow" onclick="addInventoryItem()">
+                                <i class="fas fa-plus mr-2 group-hover:scale-110 transition-transform animate-float"></i>
+                                Add Item
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="inventoryList">
+                            <!-- Inventory will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Fulfillment Section -->
+            <section id="fulfillment" class="section hidden animate-fade-in">
+                <div class="mb-6">
+                    <h1 class="text-3xl font-bold text-gray-900">Fulfillment</h1>
+                    <p class="text-gray-600">Process and track order fulfillment</p>
+                </div>
+
+                <div class="custom-card">
+                    <div class="card-header">
+                        <div class="flex justify-between items-center">
+                            <h3 class="text-lg font-semibold">Active Fulfillments</h3>
+                            <button class="btn-custom btn-primary hover:animate-pulse-glow" onclick="processFulfillment()">
+                                <i class="fas fa-check mr-2 group-hover:scale-110 transition-transform animate-float"></i>
+                                Process Fulfillment
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="fulfillmentList">
+                            <!-- Fulfillments will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Orders Section -->
+            <section id="orders" class="section hidden animate-fade-in">
+                <div class="mb-6">
+                    <h1 class="text-3xl font-bold text-gray-900">Orders</h1>
+                    <p class="text-gray-600">View and manage all orders</p>
+                </div>
+
+                <div class="custom-card">
+                    <div class="card-header">
+                        <h3 class="text-lg font-semibold">All Orders</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="ordersList">
+                            <!-- Orders will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Delivery Tracking Section -->
+            <section id="delivery" class="section hidden animate-fade-in">
+                <div class="mb-6">
+                    <h1 class="text-3xl font-bold text-gray-900">Delivery Tracking</h1>
+                    <p class="text-gray-600">Track delivery status and routes</p>
+                </div>
+
+                <div class="custom-card">
+                    <div class="card-header">
+                        <h3 class="text-lg font-semibold">Active Deliveries</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="deliveryList">
+                            <!-- Deliveries will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Reports Section -->
+            <section id="reports" class="section hidden animate-fade-in">
+                <div class="mb-6">
+                    <h1 class="text-3xl font-bold text-gray-900">Reports</h1>
+                    <p class="text-gray-600">Generate and view supplier reports</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="custom-card">
+                        <div class="card-header">
+                            <h3 class="text-lg font-semibold">Fulfillment Analytics</h3>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="fulfillmentChart" width="400" height="200"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="custom-card">
+                        <div class="card-header">
+                            <h3 class="text-lg font-semibold">Inventory Analytics</h3>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="inventoryAnalyticsChart" width="400" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Communications Section -->
+            <section id="communications" class="section hidden animate-fade-in">
+                <div class="mb-6">
+                    <h1 class="text-3xl font-bold text-gray-900">Communications</h1>
+                    <p class="text-gray-600">Communicate with coordinators and other suppliers</p>
+                </div>
+
+                <div class="custom-card">
+                    <div class="card-header">
+                        <div class="flex justify-between items-center">
+                            <h3 class="text-lg font-semibold">Messages</h3>
+                            <button class="btn-custom btn-primary hover:animate-pulse-glow" onclick="sendMessage()">
+                                <i class="fas fa-paper-plane mr-2 group-hover:scale-110 transition-transform animate-float"></i>
+                                Send Message
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="messagesList">
+                            <!-- Messages will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="requestModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Process Request</h3>
+                <button class="modal-close" onclick="closeModal('requestModal')" title="Close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="requestForm">
+                    <div class="form-group">
+                        <label class="form-label" for="requestId">Request ID</label>
+                        <input type="text" class="form-input" id="requestId" placeholder="Enter request ID" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="action">Action</label>
+                        <select class="form-input form-select" id="action" required>
+                            <option value="">Select Action</option>
+                            <option value="approve">Approve</option>
+                            <option value="reject">Reject</option>
+                            <option value="modify">Modify</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="quantity">Quantity Available</label>
+                        <input type="number" class="form-input" id="quantity" min="0" placeholder="Enter available quantity">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="deliveryTime">Estimated Delivery Time (hours)</label>
+                        <input type="number" class="form-input" id="deliveryTime" min="1" placeholder="Enter delivery time">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="requestNotes">Notes</label>
+                        <textarea class="form-input form-textarea" id="requestNotes" placeholder="Enter any notes"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-custom btn-outline hover:animate-pulse-glow" onclick="closeModal('requestModal')">Cancel</button>
+                <button class="btn-custom btn-primary hover:animate-pulse-glow" onclick="submitRequestAction()">Submit Action</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="loading"></div>
+    </div>
+
+    <script src="../js/universal-dashboard-enhancer.js"></script>
+    <script src="../js/supplier.js"></script>
+</body>
+</html>

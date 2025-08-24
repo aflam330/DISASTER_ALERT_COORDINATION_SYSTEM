@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disaster Alert and Coordination System - Emergency Coordination Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="css/styles.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        neon: {
+                            red: '#ff006e',
+                            blue: '#00d4ff',
+                            green: '#00ff88',
+                            purple: '#9d4edd',
+                            orange: '#ff6b35',
+                            pink: '#ff69b4',
+                            yellow: '#ffd700',
+                            cyan: '#00ffff'
+                        },
+                        dark: {
+                            900: '#0a0a0a',
+                            800: '#1a1a1a',
+                            700: '#2a2a2a',
+                            600: '#3a3a3a'
+                        }
+                    },
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif']
+                    },
+                    animation: {
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-strong': 'pulse-strong 1.5s ease-in-out infinite',
+                        'slide-up': 'slide-up 0.8s ease-out',
+                        'slide-down': 'slide-down 0.8s ease-out',
+                        'scale-in': 'scale-in 0.6s ease-out'
+                    },
+                    keyframes: {
+                        glow: {
+                            '0%': { boxShadow: '0 0 20px rgba(255, 0, 110, 0.5)' },
+                            '100%': { boxShadow: '0 0 40px rgba(255, 0, 110, 0.8), 0 0 60px rgba(255, 0, 110, 0.3)' }
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-20px)' }
+                        },
+                        'pulse-strong': {
+                            '0%, 100%': { transform: 'scale(1)' },
+                            '50%': { transform: 'scale(1.05)' }
+                        },
+                        'slide-up': {
+                            '0%': { transform: 'translateY(100px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' }
+                        },
+                        'slide-down': {
+                            '0%': { transform: 'translateY(-100px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' }
+                        },
+                        'scale-in': {
+                            '0%': { transform: 'scale(0.8)', opacity: '0' },
+                            '100%': { transform: 'scale(1)', opacity: '1' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .neon-glow {
+            text-shadow: 0 0 10px currentColor, 0 0 20px currentColor, 0 0 30px currentColor;
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #f5576c 75%, #ff416c 100%);
+            background-size: 400% 400%;
+            animation: gradient-shift 15s ease infinite;
+        }
+        
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        
+        .text-gradient {
+            background: linear-gradient(45deg, #ff006e, #00d4ff, #00ff88, #9d4edd);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: text-shift 8s ease infinite;
+        }
+        
+        @keyframes text-shift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+    </style>
+</head>
+<body class="bg-dark-900 text-white overflow-x-hidden">
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass-effect border-b border-white/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center space-x-3">
+                    <div class="relative">
+                        <div class="w-12 h-12 bg-gradient-to-r from-neon-red to-neon-blue rounded-xl flex items-center justify-center animate-pulse-strong">
+                            <i class="fas fa-shield-alt text-2xl text-white"></i>
+                        </div>
+                        <div class="absolute -top-1 -right-1 w-4 h-4 bg-neon-green rounded-full animate-pulse"></div>
+                    </div>
+                    <div>
+                        <span class="text-2xl font-black text-gradient">DRH</span>
+                        <div class="text-xs text-neon-cyan font-medium">DISASTER RESPONSE HUB</div>
+                    </div>
+                </div>
+                
+                <div class="hidden lg:flex items-center space-x-8">
+                    <a href="#home" class="text-white hover:text-neon-red transition-colors duration-300 font-semibold">Home</a>
+                    <a href="#features" class="text-white hover:text-neon-blue transition-colors duration-300 font-semibold">Features</a>
+                    <a href="#dashboards" class="text-white hover:text-neon-green transition-colors duration-300 font-semibold">Dashboards</a>
+                    <a href="#about" class="text-white hover:text-neon-purple transition-colors duration-300 font-semibold">About</a>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <button onclick="openLoginModal()" class="bg-neon-red hover:bg-red-600 text-white px-6 py-3 rounded-xl font-bold transition-all duration-300 transform hover:scale-105 animate-glow">
+                        <i class="fas fa-sign-in-alt mr-2"></i>Login
+                    </button>
+                    <button onclick="openRegisterModal()" class="bg-neon-blue hover:bg-blue-600 text-white px-6 py-3 rounded-xl font-bold transition-all duration-300 transform hover:scale-105">
+                        <i class="fas fa-user-plus mr-2"></i>Register
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative min-h-screen flex items-center justify-center gradient-bg">
+        <div class="absolute inset-0 bg-dark-900/50"></div>
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="animate-slide-down">
+                <h1 class="text-6xl md:text-8xl font-black mb-8 text-gradient leading-tight">
+                    DISASTER ALERT
+                    <br>
+                    <span class="text-white">COORDINATION SYSTEM</span>
+                </h1>
+                <p class="text-xl md:text-2xl text-neon-cyan mb-12 max-w-4xl mx-auto font-medium leading-relaxed">
+                    Real-time emergency coordination platform with AI-powered insights, connecting government agencies, NGOs, volunteers, and communities for faster, more effective disaster response.
+                </p>
+                
+                <div class="flex flex-col sm:flex-row gap-6 justify-center items-center mb-16">
+                    <button onclick="openRegisterModal()" class="group bg-neon-red hover:bg-red-600 text-white px-10 py-5 rounded-2xl text-xl font-black transition-all duration-300 transform hover:scale-110 animate-pulse-strong">
+                        <i class="fas fa-rocket mr-3 group-hover:rotate-12 transition-transform"></i>
+                        GET STARTED NOW
+                    </button>
+                    <button onclick="scrollToSection('features')" class="group glass-effect hover:bg-white/20 text-white px-10 py-5 rounded-2xl text-xl font-bold transition-all duration-300 transform hover:scale-110 border-2 border-neon-cyan">
+                        <i class="fas fa-play mr-3 group-hover:scale-125 transition-transform"></i>
+                        EXPLORE FEATURES
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Emergency Alert Banner -->
+            <div id="emergencyAlert" class="hidden bg-neon-red text-white py-4 px-6 rounded-2xl animate-pulse-strong max-w-2xl mx-auto">
+                <div class="flex items-center justify-center space-x-3">
+                    <i class="fas fa-exclamation-triangle text-2xl animate-pulse"></i>
+                    <span class="font-black text-lg">EMERGENCY ALERT:</span>
+                    <span id="alertMessage" class="font-semibold">Flood warning issued for coastal regions</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Floating Elements -->
+        <div class="absolute top-20 left-10 w-20 h-20 bg-neon-green/20 rounded-full animate-float"></div>
+        <div class="absolute top-40 right-20 w-16 h-16 bg-neon-purple/20 rounded-full animate-float" style="animation-delay: 2s;"></div>
+        <div class="absolute bottom-40 left-20 w-24 h-24 bg-neon-orange/20 rounded-full animate-float" style="animation-delay: 4s;"></div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-24 bg-dark-800 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-20 animate-slide-up">
+                <h2 class="text-5xl md:text-6xl font-black mb-6 text-gradient">PLATFORM FEATURES</h2>
+                <p class="text-2xl text-neon-cyan font-medium">Comprehensive tools for every stakeholder in disaster response</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Live Alerts -->
+                <div class="glass-effect rounded-2xl p-8 card-hover group animate-scale-in">
+                    <div class="text-neon-red text-5xl mb-6 group-hover:scale-125 transition-transform duration-300">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <h3 class="text-2xl font-black text-white mb-4 group-hover:text-neon-red transition-colors">Live Alerts & Notifications</h3>
+                    <p class="text-neon-cyan group-hover:text-white transition-colors text-lg leading-relaxed">Real-time emergency notifications and incident reporting with GPS tracking and instant communication.</p>
+                </div>
+
+                <!-- Task Management -->
+                <div class="glass-effect rounded-2xl p-8 card-hover group animate-scale-in" style="animation-delay: 0.2s;">
+                    <div class="text-neon-blue text-5xl mb-6 group-hover:scale-125 transition-transform duration-300">
+                        <i class="fas fa-tasks"></i>
+                    </div>
+                    <h3 class="text-2xl font-black text-white mb-4 group-hover:text-neon-blue transition-colors">Task Assignment</h3>
+                    <p class="text-neon-cyan group-hover:text-white transition-colors text-lg leading-relaxed">Intelligent task distribution based on location, expertise, and urgency for volunteers and rescue teams.</p>
+                </div>
+
+                <!-- Resource Management -->
+                <div class="glass-effect rounded-2xl p-8 card-hover group animate-scale-in" style="animation-delay: 0.4s;">
+                    <div class="text-neon-green text-5xl mb-6 group-hover:scale-125 transition-transform duration-300">
+                        <i class="fas fa-boxes"></i>
+                    </div>
+                    <h3 class="text-2xl font-black text-white mb-4 group-hover:text-neon-green transition-colors">Resource Tracking</h3>
+                    <p class="text-neon-cyan group-hover:text-white transition-colors text-lg leading-relaxed">Complete visibility into supplies, donations, and resource allocation with real-time updates.</p>
+                </div>
+
+                <!-- Policy Management -->
+                <div class="glass-effect rounded-2xl p-8 card-hover group animate-scale-in" style="animation-delay: 0.6s;">
+                    <div class="text-neon-purple text-5xl mb-6 group-hover:scale-125 transition-transform duration-300">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <h3 class="text-2xl font-black text-white mb-4 group-hover:text-neon-purple transition-colors">Policy Management</h3>
+                    <p class="text-neon-cyan group-hover:text-white transition-colors text-lg leading-relaxed">Government officials can publish, approve, and update disaster response policies and guidelines.</p>
+                </div>
+
+                <!-- Financial Tracking -->
+                <div class="glass-effect rounded-2xl p-8 card-hover group animate-scale-in" style="animation-delay: 0.8s;">
+                    <div class="text-neon-orange text-5xl mb-6 group-hover:scale-125 transition-transform duration-300">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3 class="text-2xl font-black text-white mb-4 group-hover:text-neon-orange transition-colors">Financial Transparency</h3>
+                    <p class="text-neon-cyan group-hover:text-white transition-colors text-lg leading-relaxed">Track donations, expenditures, and financial flows with complete transparency and reporting.</p>
+                </div>
+
+                <!-- Analytics Dashboard -->
+                <div class="glass-effect rounded-2xl p-8 card-hover group animate-scale-in" style="animation-delay: 1s;">
+                    <div class="text-neon-pink text-5xl mb-6 group-hover:scale-125 transition-transform duration-300">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <h3 class="text-2xl font-black text-white mb-4 group-hover:text-neon-pink transition-colors">Analytics & Reporting</h3>
+                    <p class="text-neon-cyan group-hover:text-white transition-colors text-lg leading-relaxed">AI-driven insights and comprehensive reporting for better decision-making and resource optimization.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dashboard Access Section -->
+    <section id="dashboards" class="py-24 bg-gradient-to-r from-neon-purple/20 to-neon-blue/20 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-20 animate-slide-up">
+                <h2 class="text-5xl md:text-6xl font-black mb-6 text-gradient">ACCESS YOUR DASHBOARD</h2>
+                <p class="text-2xl text-neon-cyan font-medium">Explore our role-specific dashboards to see how the platform works</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Admin Dashboard -->
+                <div class="glass-effect rounded-2xl p-6 card-hover group animate-scale-in">
+                    <div class="text-neon-red text-4xl mb-4 group-hover:scale-125 transition-transform duration-300">
+                        <i class="fas fa-user-shield"></i>
+                    </div>
+                    <h3 class="text-xl font-black text-white mb-3 group-hover:text-neon-red transition-colors">Admin Dashboard</h3>
+                    <p class="text-neon-cyan group-hover:text-white transition-colors mb-4">Complete system oversight and user management</p>
+                    <a href="dashboard/admin.html" class="inline-block bg-neon-red hover:bg-red-600 text-white px-4 py-2 rounded-xl font-bold transition-all duration-300 transform hover:scale-105">
+                        Access
+                    </a>
+                </div>
+
+                <!-- Government Dashboard -->
+                <div class="glass-effect rounded-2xl p-6 card-hover group animate-scale-in" style="animation-delay: 0.1s;">
+                    <div class="text-neon-blue text-4xl mb-4 group-hover:scale-125 transition-transform duration-300">
+                        <i class="fas fa-landmark"></i>
+                    </div>
+                    <h3 class="text-xl font-black text-white mb-3 group-hover:text-neon-blue transition-colors">Government Dashboard</h3>
+                    <p class="text-neon-cyan group-hover:text-white transition-colors mb-4">Policy management and coordination oversight</p>
+                    <a href="dashboard/government.html" class="inline-block bg-neon-blue hover:bg-blue-600 text-white px-4 py-2 rounded-xl font-bold transition-all duration-300 transform hover:scale-105">
+                        Access
+                    </a>
+                </div>
+
+                <!-- NGO Dashboard -->
+                <div class="glass-effect rounded-2xl p-6 card-hover group animate-scale-in" style="animation-delay: 0.2s;">
+                    <div class="text-neon-green text-4xl mb-4 group-hover:scale-125 transition-transform duration-300">
+                        <i class="fas fa-hands-helping"></i>
+                    </div>
+                    <h3 class="text-xl font-black text-white mb-3 group-hover:text-neon-green transition-colors">NGO Dashboard</h3>
+                    <p class="text-neon-cyan group-hover:text-white transition-colors mb-4">Resource management and volunteer coordination</p>
+                    <a href="dashboard/ngo.html" class="inline-block bg-neon-green hover:bg-green-600 text-white px-4 py-2 rounded-xl font-bold transition-all duration-300 transform hover:scale-105">
+                        Access
+                    </a>
+                </div>
+
+                <!-- Volunteer Dashboard -->
+                <div class="glass-effect rounded-2xl p-6 card-hover group animate-scale-in" style="animation-delay: 0.3s;">
+                    <div class="text-neon-purple text-4xl mb-4 group-hover:scale-125 transition-transform duration-300">
+                        <i class="fas fa-heart"></i>
+                    </div>
+                    <h3 class="text-xl font-black text-white mb-3 group-hover:text-neon-purple transition-colors">Volunteer Dashboard</h3>
+                    <p class="text-neon-cyan group-hover:text-white transition-colors mb-4">Task assignment and communication tools</p>
+                    <a href="dashboard/volunteer.html" class="inline-block bg-neon-purple hover:bg-purple-600 text-white px-4 py-2 rounded-xl font-bold transition-all duration-300 transform hover:scale-105">
+                        Access
+                    </a>
+                </div>
+
+                <!-- Rescue Dashboard -->
+                <div class="glass-effect rounded-2xl p-6 card-hover group animate-scale-in" style="animation-delay: 0.4s;">
+                    <div class="text-neon-orange text-4xl mb-4 group-hover:scale-125 transition-transform duration-300">
+                        <i class="fas fa-ambulance"></i>
+                    </div>
+                    <h3 class="text-xl font-black text-white mb-3 group-hover:text-neon-orange transition-colors">Rescue Dashboard</h3>
+                    <p class="text-neon-cyan group-hover:text-white transition-colors mb-4">Emergency response coordination and tracking</p>
+                    <a href="dashboard/rescue.html" class="inline-block bg-neon-orange hover:bg-orange-600 text-white px-4 py-2 rounded-xl font-bold transition-all duration-300 transform hover:scale-105">
+                        Access
+                    </a>
+                </div>
+
+                <!-- Supplier Dashboard -->
+                <div class="glass-effect rounded-2xl p-6 card-hover group animate-scale-in" style="animation-delay: 0.5s;">
+                    <div class="text-neon-cyan text-4xl mb-4 group-hover:scale-125 transition-transform duration-300">
+                        <i class="fas fa-truck"></i>
+                    </div>
+                    <h3 class="text-xl font-black text-white mb-3 group-hover:text-neon-cyan transition-colors">Supplier Dashboard</h3>
+                    <p class="text-neon-cyan group-hover:text-white transition-colors mb-4">Supply chain management and delivery tracking</p>
+                    <a href="dashboard/supplier.html" class="inline-block bg-neon-cyan hover:bg-cyan-600 text-white px-4 py-2 rounded-xl font-bold transition-all duration-300 transform hover:scale-105">
+                        Access
+                    </a>
+                </div>
+
+                <!-- Citizen Dashboard -->
+                <div class="glass-effect rounded-2xl p-6 card-hover group animate-scale-in" style="animation-delay: 0.6s;">
+                    <div class="text-neon-pink text-4xl mb-4 group-hover:scale-125 transition-transform duration-300">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3 class="text-xl font-black text-white mb-3 group-hover:text-neon-pink transition-colors">Citizen Dashboard</h3>
+                    <p class="text-neon-cyan group-hover:text-white transition-colors mb-4">Emergency alerts and community updates</p>
+                    <a href="dashboard/citizen.html" class="inline-block bg-neon-pink hover:bg-pink-600 text-white px-4 py-2 rounded-xl font-bold transition-all duration-300 transform hover:scale-105">
+                        Access
+                    </a>
+                </div>
+
+                <!-- Donor Dashboard -->
+                <div class="glass-effect rounded-2xl p-6 card-hover group animate-scale-in" style="animation-delay: 0.7s;">
+                    <div class="text-neon-yellow text-4xl mb-4 group-hover:scale-125 transition-transform duration-300">
+                        <i class="fas fa-hand-holding-usd"></i>
+                    </div>
+                    <h3 class="text-xl font-black text-white mb-3 group-hover:text-neon-yellow transition-colors">Donor Dashboard</h3>
+                    <p class="text-neon-cyan group-hover:text-white transition-colors mb-4">Donation tracking and impact reporting</p>
+                    <a href="dashboard/donor.html" class="inline-block bg-neon-yellow hover:bg-yellow-600 text-black px-4 py-2 rounded-xl font-bold transition-all duration-300 transform hover:scale-105">
+                        Access
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-24 bg-dark-900 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-20 animate-slide-up">
+                <h2 class="text-5xl md:text-6xl font-black mb-6 text-gradient">ABOUT THE PLATFORM</h2>
+                <p class="text-2xl text-neon-cyan font-medium">Revolutionizing disaster response through technology</p>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div class="animate-slide-up">
+                    <h3 class="text-3xl font-black text-white mb-6">Mission & Vision</h3>
+                    <p class="text-neon-cyan text-lg leading-relaxed mb-6">
+                        Our mission is to create a unified, real-time emergency coordination platform that connects all stakeholders in disaster response. We believe that technology can bridge the gap between emergency services, government agencies, NGOs, volunteers, and affected communities.
+                    </p>
+                    <p class="text-neon-cyan text-lg leading-relaxed mb-8">
+                        Through AI-powered insights, real-time communication, and comprehensive resource management, we're building a future where disaster response is faster, more efficient, and more coordinated than ever before.
+                    </p>
+                    
+                    <div class="grid grid-cols-2 gap-6">
+                        <div class="text-center">
+                            <div class="text-4xl font-black text-neon-red mb-2">24/7</div>
+                            <div class="text-neon-cyan font-semibold">Real-time Monitoring</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-4xl font-black text-neon-blue mb-2">100+</div>
+                            <div class="text-neon-cyan font-semibold">Connected Agencies</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-4xl font-black text-neon-green mb-2">50K+</div>
+                            <div class="text-neon-cyan font-semibold">Volunteers</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-4xl font-black text-neon-purple mb-2">99.9%</div>
+                            <div class="text-neon-cyan font-semibold">Uptime</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="animate-slide-up" style="animation-delay: 0.3s;">
+                    <div class="glass-effect rounded-2xl p-8">
+                        <h4 class="text-2xl font-black text-white mb-6">Key Technologies</h4>
+                        <div class="space-y-4">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-12 h-12 bg-neon-red rounded-xl flex items-center justify-center">
+                                    <i class="fas fa-brain text-white text-xl"></i>
+                                </div>
+                                <div>
+                                    <div class="text-white font-bold">AI & Machine Learning</div>
+                                    <div class="text-neon-cyan">Predictive analytics and intelligent task assignment</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-4">
+                                <div class="w-12 h-12 bg-neon-blue rounded-xl flex items-center justify-center">
+                                    <i class="fas fa-cloud text-white text-xl"></i>
+                                </div>
+                                <div>
+                                    <div class="text-white font-bold">Cloud Infrastructure</div>
+                                    <div class="text-neon-cyan">Scalable and reliable cloud-based platform</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-4">
+                                <div class="w-12 h-12 bg-neon-green rounded-xl flex items-center justify-center">
+                                    <i class="fas fa-mobile-alt text-white text-xl"></i>
+                                </div>
+                                <div>
+                                    <div class="text-white font-bold">Mobile First</div>
+                                    <div class="text-neon-cyan">Responsive design for all devices</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-4">
+                                <div class="w-12 h-12 bg-neon-purple rounded-xl flex items-center justify-center">
+                                    <i class="fas fa-shield-alt text-white text-xl"></i>
+                                </div>
+                                <div>
+                                    <div class="text-white font-bold">Security First</div>
+                                    <div class="text-neon-cyan">Enterprise-grade security and encryption</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark-800 border-t border-white/20 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-10 h-10 bg-gradient-to-r from-neon-red to-neon-blue rounded-lg flex items-center justify-center">
+                            <i class="fas fa-shield-alt text-white"></i>
+                        </div>
+                        <span class="text-xl font-black text-gradient">DRH</span>
+                    </div>
+                    <p class="text-neon-cyan">Revolutionizing disaster response through technology and collaboration.</p>
+                </div>
+                
+                <div>
+                    <h4 class="text-white font-bold mb-4">Quick Links</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#home" class="text-neon-cyan hover:text-white transition-colors">Home</a></li>
+                        <li><a href="#features" class="text-neon-cyan hover:text-white transition-colors">Features</a></li>
+                        <li><a href="#dashboards" class="text-neon-cyan hover:text-white transition-colors">Dashboards</a></li>
+                        <li><a href="#about" class="text-neon-cyan hover:text-white transition-colors">About</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-white font-bold mb-4">Support</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-neon-cyan hover:text-white transition-colors">Documentation</a></li>
+                        <li><a href="#" class="text-neon-cyan hover:text-white transition-colors">Help Center</a></li>
+                        <li><a href="#" class="text-neon-cyan hover:text-white transition-colors">Contact Us</a></li>
+                        <li><a href="#" class="text-neon-cyan hover:text-white transition-colors">Privacy Policy</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-white font-bold mb-4">Connect</h4>
+                    <div class="flex space-x-4">
+                        <a href="#" class="w-10 h-10 bg-neon-red rounded-lg flex items-center justify-center hover:bg-red-600 transition-colors">
+                            <i class="fab fa-twitter text-white"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-neon-blue rounded-lg flex items-center justify-center hover:bg-blue-600 transition-colors">
+                            <i class="fab fa-facebook text-white"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-neon-green rounded-lg flex items-center justify-center hover:bg-green-600 transition-colors">
+                            <i class="fab fa-linkedin text-white"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-neon-purple rounded-lg flex items-center justify-center hover:bg-purple-600 transition-colors">
+                            <i class="fab fa-github text-white"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t border-white/20 mt-8 pt-8 text-center">
+                <p class="text-neon-cyan">&copy; 2024 Disaster Response Hub. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="glass-effect rounded-2xl p-8 max-w-md w-full animate-scale-in">
+                <div class="text-center mb-6">
+                    <h3 class="text-2xl font-black text-white mb-2">Login</h3>
+                    <p class="text-neon-cyan">Access your dashboard</p>
+                </div>
+                
+                <form class="space-y-4">
+                    <div>
+                        <label class="block text-white font-semibold mb-2">Email</label>
+                        <input type="email" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-neon-cyan focus:outline-none focus:border-neon-blue transition-colors" placeholder="Enter your email">
+                    </div>
+                    <div>
+                        <label class="block text-white font-semibold mb-2">Password</label>
+                        <input type="password" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-neon-cyan focus:outline-none focus:border-neon-blue transition-colors" placeholder="Enter your password">
+                    </div>
+                    <button type="submit" class="w-full bg-neon-red hover:bg-red-600 text-white py-3 rounded-xl font-bold transition-colors">
+                        Login
+                    </button>
+                </form>
+                
+                <button onclick="closeLoginModal()" class="absolute top-4 right-4 text-neon-cyan hover:text-white transition-colors">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="registerModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="glass-effect rounded-2xl p-8 max-w-md w-full animate-scale-in">
+                <div class="text-center mb-6">
+                    <h3 class="text-2xl font-black text-white mb-2">Register</h3>
+                    <p class="text-neon-cyan">Join the disaster response community</p>
+                </div>
+                
+                <form class="space-y-4">
+                    <div>
+                        <label class="block text-white font-semibold mb-2">Full Name</label>
+                        <input type="text" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-neon-cyan focus:outline-none focus:border-neon-blue transition-colors" placeholder="Enter your full name">
+                    </div>
+                    <div>
+                        <label class="block text-white font-semibold mb-2">Email</label>
+                        <input type="email" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-neon-cyan focus:outline-none focus:border-neon-blue transition-colors" placeholder="Enter your email">
+                    </div>
+                    <div>
+                        <label class="block text-white font-semibold mb-2">Role</label>
+                        <select class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-neon-blue transition-colors">
+                            <option value="">Select your role</option>
+                            <option value="volunteer">Volunteer</option>
+                            <option value="ngo">NGO</option>
+                            <option value="government">Government</option>
+                            <option value="rescue">Rescue Team</option>
+                            <option value="supplier">Supplier</option>
+                            <option value="donor">Donor</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-white font-semibold mb-2">Password</label>
+                        <input type="password" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-neon-cyan focus:outline-none focus:border-neon-blue transition-colors" placeholder="Create a password">
+                    </div>
+                    <button type="submit" class="w-full bg-neon-blue hover:bg-blue-600 text-white py-3 rounded-xl font-bold transition-colors">
+                        Register
+                    </button>
+                </form>
+                
+                <button onclick="closeRegisterModal()" class="absolute top-4 right-4 text-neon-cyan hover:text-white transition-colors">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Modal functions
+        function openLoginModal() {
+            document.getElementById('loginModal').classList.remove('hidden');
+        }
+        
+        function closeLoginModal() {
+            document.getElementById('loginModal').classList.add('hidden');
+        }
+        
+        function openRegisterModal() {
+            document.getElementById('registerModal').classList.remove('hidden');
+        }
+        
+        function closeRegisterModal() {
+            document.getElementById('registerModal').classList.add('hidden');
+        }
+        
+        // Smooth scrolling
+        function scrollToSection(sectionId) {
+            document.getElementById(sectionId).scrollIntoView({
+                behavior: 'smooth'
+            });
+        }
+        
+        // Close modals when clicking outside
+        document.addEventListener('click', function(event) {
+            if (event.target.classList.contains('fixed')) {
+                event.target.classList.add('hidden');
+            }
+        });
+        
+        // Emergency alert simulation
+        setTimeout(() => {
+            const alert = document.getElementById('emergencyAlert');
+            if (alert) {
+                alert.classList.remove('hidden');
+            }
+        }, 5000);
+        
+        // Intersection Observer for animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+        
+        // Observe all animated elements
+        document.querySelectorAll('.animate-slide-up, .animate-slide-down, .animate-scale-in').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(50px)';
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disaster Response Hub - Citizen Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emergency: '#dc2626',
+                        warning: '#f59e0b',
+                        success: '#059669',
+                        primary: '#1e40af',
+                        secondary: '#7c3aed'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-800 shadow-2xl border-b-4 border-blue-500">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 hover:scale-105 transition-transform cursor-pointer">
+                        <div class="flex items-center">
+                            <i class="fas fa-shield-alt text-3xl text-white animate-float mr-3"></i>
+                            <h1 class="text-xl font-bold text-white">Citizen Portal</h1>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="relative">
+                        <button id="notificationsBtn" class="p-2 text-blue-100 hover:text-white transition-all hover:scale-110 hover:shadow-lg hover:bg-blue-500 rounded-lg" title="Notifications">
+                            <i class="fas fa-bell animate-float"></i>
+                            <span id="notificationCount" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center animate-pulse">2</span>
+                        </button>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <div class="h-10 w-10 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center text-white font-bold text-lg">
+                            C
+                        </div>
+                        <div class="hidden md:block">
+                            <span class="text-sm font-medium text-white">Welcome, Citizen</span>
+                            <div class="text-xs text-blue-200">Emergency Ready</div>
+                        </div>
+                        <a href="../index.html" class="text-blue-100 hover:text-white transition-all hover:scale-110 hover:shadow-lg hover:bg-blue-500 p-2 rounded-lg" title="Back to Home">
+                            <i class="fas fa-home animate-float"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="flex h-screen">
+        <!-- Mobile Menu Button -->
+        <button id="mobileMenuBtn" class="lg:hidden fixed top-4 left-4 z-50 bg-white p-2 rounded-lg shadow-lg hover:bg-gray-100 transition-colors" title="Open Menu" aria-label="Open navigation menu">
+            <i class="fas fa-bars text-gray-700 animate-float"></i>
+        </button>
+
+        <!-- Sidebar -->
+        <aside id="sidebar" class="sidebar lg:translate-x-0 -translate-x-full lg:relative">
+            <div class="sidebar-header">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h2 class="text-lg font-semibold">Citizen Portal</h2>
+                        <p class="text-sm text-gray-400">Disaster Response Hub</p>
+                    </div>
+                    <button id="closeSidebarBtn" class="lg:hidden text-gray-400 hover:text-white transition-colors" title="Close Menu" aria-label="Close navigation menu">
+                        <i class="fas fa-times text-xl animate-float"></i>
+                    </button>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#dashboard" class="sidebar-nav-item active" data-section="dashboard">
+                    <i class="fas fa-tachometer-alt animate-float"></i>
+                    Dashboard
+                </a>
+                <a href="#incidents" class="sidebar-nav-item" data-section="incidents">
+                    <i class="fas fa-exclamation-triangle animate-float"></i>
+                    Report Incident
+                </a>
+                <a href="#aid" class="sidebar-nav-item" data-section="aid">
+                    <i class="fas fa-hands-helping animate-float"></i>
+                    Request Aid
+                </a>
+                <a href="#sos" class="sidebar-nav-item" data-section="sos">
+                    <i class="fas fa-phone animate-float"></i>
+                    SOS Emergency
+                </a>
+                <a href="#alerts" class="sidebar-nav-item" data-section="alerts">
+                    <i class="fas fa-bullhorn animate-float"></i>
+                    Emergency Alerts
+                </a>
+                <a href="#status" class="sidebar-nav-item" data-section="status">
+                    <i class="fas fa-clipboard-list animate-float"></i>
+                    Request Status
+                </a>
+                <a href="#resources" class="sidebar-nav-item" data-section="resources">
+                    <i class="fas fa-info-circle animate-float"></i>
+                    Resources & Info
+                </a>
+                <a href="#profile" class="sidebar-nav-item" data-section="profile">
+                    <i class="fas fa-user animate-float"></i>
+                    My Profile
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Overlay for mobile -->
+        <div id="sidebarOverlay" class="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden hidden"></div>
+
+        <!-- Main Content -->
+        <main class="main-content lg:flex-1">
+            <!-- Emergency Alert Banner -->
+            <div id="emergencyAlert" class="emergency-alert hidden">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <i class="fas fa-exclamation-triangle mr-3 animate-float"></i>
+                        <span id="alertMessage">Emergency alert message</span>
+                    </div>
+                    <button id="closeAlert" class="text-white hover:text-gray-200" title="Close Alert">
+                        <i class="fas fa-times animate-float"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="section active animate-fade-in">
+                <div class="mb-6">
+                    <h1 class="text-3xl font-bold text-gray-900">Citizen Dashboard</h1>
+                    <p class="text-gray-600">Report incidents and request emergency aid</p>
+                </div>
+
+                <!-- Key Metrics -->
+                <div class="metrics-grid">
+                    <div class="metric-card emergency animate-scale-in">
+                        <div class="metric-value" id="activeIncidents">2</div>
+                        <div class="metric-label">Active Incidents</div>
+                        <div class="metric-change negative">
+                            <i class="fas fa-arrow-up mr-1 animate-float"></i>
+                            +1 from yesterday
+                        </div>
+                    </div>
+                    <div class="metric-card warning animate-scale-in">
+                        <div class="metric-value" id="pendingRequests">3</div>
+                        <div class="metric-label">Pending Requests</div>
+                        <div class="metric-change positive">
+                            <i class="fas fa-arrow-down mr-1 animate-float"></i>
+                            -1 from yesterday
+                        </div>
+                    </div>
+                    <div class="metric-card success animate-scale-in">
+                        <div class="metric-value" id="resolvedIssues">8</div>
+                        <div class="metric-label">Resolved Issues</div>
+                        <div class="metric-change positive">
+                            <i class="fas fa-arrow-up mr-1 animate-float"></i>
+                            +2 this week
+                        </div>
+                    </div>
+                    <div class="metric-card animate-scale-in">
+                        <div class="metric-value" id="responseTime">15</div>
+                        <div class="metric-label">Avg Response Time (min)</div>
+                        <div class="metric-change positive">
+                            <i class="fas fa-arrow-down mr-1 animate-float"></i>
+                            -3 from yesterday
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="charts-container">
+                    <div class="chart-card">
+                        <h3 class="chart-title">Incident Reports</h3>
+                        <canvas id="incidentChart" width="400" height="200"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3 class="chart-title">Response Times</h3>
+                        <canvas id="responseChart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="custom-card">
+                    <div class="card-header">
+                        <h3 class="text-lg font-semibold">Quick Actions</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <button class="btn-custom btn-danger hover:animate-pulse-glow" onclick="reportIncident()">
+                                <i class="fas fa-exclamation-triangle mr-2 animate-float"></i>
+                                Report Incident
+                            </button>
+                            <button class="btn-custom btn-primary hover:animate-pulse-glow" onclick="requestAid()">
+                                <i class="fas fa-hands-helping mr-2 animate-float"></i>
+                                Request Aid
+                            </button>
+                            <button class="btn-custom btn-warning hover:animate-pulse-glow" onclick="triggerSOS()">
+                                <i class="fas fa-phone mr-2 animate-float"></i>
+                                SOS Emergency
+                            </button>
+                            <button class="btn-custom btn-success hover:animate-pulse-glow" onclick="checkStatus()">
+                                <i class="fas fa-clipboard-list mr-2 animate-float"></i>
+                                Check Status
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Report Incident Section -->
+            <section id="incidents" class="section hidden animate-fade-in">
+                <div class="mb-6">
+                    <h1 class="text-3xl font-bold text-gray-900">Report Incident</h1>
+                    <p class="text-gray-600">Report emergency incidents and disasters</p>
+                </div>
+
+                <div class="custom-card">
+                    <div class="card-header">
+                        <div class="flex justify-between items-center">
+                            <h3 class="text-lg font-semibold">Report New Incident</h3>
+                            <button class="btn-custom btn-primary hover:animate-pulse-glow" onclick="showIncidentForm()">
+                                <i class="fas fa-plus mr-2 animate-float"></i>
+                                New Report
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="incidentForm">
+                            <!-- Incident form will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Request Aid Section -->
+            <section id="aid" class="section hidden animate-fade-in">
+                <div class="mb-6">
+                    <h1 class="text-3xl font-bold text-gray-900">Request Aid</h1>
+                    <p class="text-gray-600">Request emergency aid and assistance</p>
+                </div>
+
+                <div class="custom-card">
+                    <div class="card-header">
+                        <div class="flex justify-between items-center">
+                            <h3 class="text-lg font-semibold">Request Emergency Aid</h3>
+                            <button class="btn-custom btn-primary hover:animate-pulse-glow" onclick="showAidForm()">
+                                <i class="fas fa-plus mr-2 animate-float"></i>
+                                New Request
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="aidForm">
+                            <!-- Aid request form will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SOS Emergency Section -->
+            <section id="sos" class="section hidden animate-fade-in">
+                <div class="mb-6">
+                    <h1 class="text-3xl font-bold text-gray-900">SOS Emergency</h1>
+                    <p class="text-gray-600">Trigger emergency SOS for immediate assistance</p>
+                </div>
+
+                <div class="custom-card">
+                    <div class="card-header">
+                        <h3 class="text-lg font-semibold">Emergency SOS</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="text-center py-8">
+                            <div class="mb-6">
+                                <i class="fas fa-exclamation-triangle text-6xl text-emergency mb-4 animate-float"></i>
+                                <h3 class="text-2xl font-bold text-gray-900 mb-2">Emergency SOS</h3>
+                                <p class="text-gray-600 mb-6">Click the button below to trigger an emergency SOS alert</p>
+                            </div>
+                            <button class="btn-custom btn-danger btn-lg hover:animate-pulse-glow" onclick="triggerSOS()">
+                                <i class="fas fa-phone mr-2 animate-float"></i>
+                                TRIGGER SOS
+                            </button>
+                            <p class="text-sm text-gray-500 mt-4">This will immediately alert emergency responders with your location</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Emergency Alerts Section -->
+            <section id="alerts" class="section hidden animate-fade-in">
+                <div class="mb-6">
+                    <h1 class="text-3xl font-bold text-gray-900">Emergency Alerts</h1>
+                    <p class="text-gray-600">View current emergency alerts and warnings</p>
+                </div>
+
+                <div class="custom-card">
+                    <div class="card-header">
+                        <h3 class="text-lg font-semibold">Active Alerts</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="alertsList">
+                            <!-- Alerts will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Request Status Section -->
+            <section id="status" class="section hidden animate-fade-in">
+                <div class="mb-6">
+                    <h1 class="text-3xl font-bold text-gray-900">Request Status</h1>
+                    <p class="text-gray-600">Track the status of your reports and requests</p>
+                </div>
+
+                <div class="custom-card">
+                    <div class="card-header">
+                        <h3 class="text-lg font-semibold">My Requests</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="requestsList">
+                            <!-- Requests will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Resources & Info Section -->
+            <section id="resources" class="section hidden animate-fade-in">
+                <div class="mb-6">
+                    <h1 class="text-3xl font-bold text-gray-900">Resources & Information</h1>
+                    <p class="text-gray-600">Access emergency resources and information</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="custom-card">
+                        <div class="card-header">
+                            <h3 class="text-lg font-semibold">Emergency Contacts</h3>
+                        </div>
+                        <div class="card-body">
+                            <div id="emergencyContacts">
+                                <!-- Emergency contacts will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="custom-card">
+                        <div class="card-header">
+                            <h3 class="text-lg font-semibold">Safety Guidelines</h3>
+                        </div>
+                        <div class="card-body">
+                            <div id="safetyGuidelines">
+                                <!-- Safety guidelines will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Profile Section -->
+            <section id="profile" class="section hidden animate-fade-in">
+                <div class="mb-6">
+                    <h1 class="text-3xl font-bold text-gray-900">My Profile</h1>
+                    <p class="text-gray-600">Manage your citizen profile and preferences</p>
+                </div>
+
+                <div class="custom-card">
+                    <div class="card-header">
+                        <h3 class="text-lg font-semibold">Profile Information</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="profileInfo">
+                            <!-- Profile information will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="incidentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Report Incident</h3>
+                <button class="modal-close" onclick="closeModal('incidentModal')" title="Close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="incidentForm">
+                    <div class="form-group">
+                        <label class="form-label" for="incidentType">Incident Type</label>
+                        <select class="form-input form-select" id="incidentType" required>
+                            <option value="">Select Incident Type</option>
+                            <option value="fire">Fire</option>
+                            <option value="flood">Flood</option>
+                            <option value="earthquake">Earthquake</option>
+                            <option value="medical">Medical Emergency</option>
+                            <option value="accident">Accident</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="incidentLocation">Location</label>
+                        <input type="text" class="form-input" id="incidentLocation" placeholder="Enter incident location" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="incidentDescription">Description</label>
+                        <textarea class="form-input form-textarea" id="incidentDescription" placeholder="Describe the incident in detail" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="incidentSeverity">Severity</label>
+                        <select class="form-input form-select" id="incidentSeverity" required>
+                            <option value="">Select Severity</option>
+                            <option value="low">Low</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
+                            <option value="critical">Critical</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="contactPhone">Contact Phone</label>
+                        <input type="tel" class="form-input" id="contactPhone" placeholder="Enter your phone number" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-custom btn-outline hover:animate-pulse-glow" onclick="closeModal('incidentModal')">Cancel</button>
+                <button class="btn-custom btn-danger hover:animate-pulse-glow" onclick="submitIncident()">Submit Report</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="aidModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Request Aid</h3>
+                <button class="modal-close" onclick="closeModal('aidModal')" title="Close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="aidRequestForm">
+                    <div class="form-group">
+                        <label class="form-label" for="aidType">Aid Type</label>
+                        <select class="form-input form-select" id="aidType" required>
+                            <option value="">Select Aid Type</option>
+                            <option value="medical">Medical Aid</option>
+                            <option value="food">Food & Water</option>
+                            <option value="shelter">Shelter</option>
+                            <option value="rescue">Rescue</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="aidLocation">Location</label>
+                        <input type="text" class="form-input" id="aidLocation" placeholder="Enter your location" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="aidDescription">Description</label>
+                        <textarea class="form-input form-textarea" id="aidDescription" placeholder="Describe your need for aid" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="aidPriority">Priority</label>
+                        <select class="form-input form-select" id="aidPriority" required>
+                            <option value="">Select Priority</option>
+                            <option value="low">Low</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
+                            <option value="urgent">Urgent</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="aidContact">Contact Information</label>
+                        <input type="text" class="form-input" id="aidContact" placeholder="Enter contact information" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-custom btn-outline hover:animate-pulse-glow" onclick="closeModal('aidModal')">Cancel</button>
+                <button class="btn-custom btn-primary hover:animate-pulse-glow" onclick="submitAidRequest()">Submit Request</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="loading"></div>
+    </div>
+
+    <script src="../js/universal-dashboard-enhancer.js"></script>
+    <script src="../js/citizen.js"></script>
+</body>
+</html>

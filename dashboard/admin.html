@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Disaster Response Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gray-100">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center hover:scale-105 transition-transform cursor-pointer">
+                    <i class="fas fa-shield-alt text-3xl text-red-600 animate-float"></i>
+                    <span class="ml-2 text-xl font-bold">DRH Admin</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span id="userName">Admin Dashboard</span>
+                    <a href="../index.html" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg transition-all hover:scale-105 hover:shadow-lg">
+                        <i class="fas fa-home mr-2 animate-float"></i>Back to Home
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="flex">
+        <!-- Sidebar -->
+        <div class="w-64 bg-white shadow-lg min-h-screen">
+            <nav class="p-4 space-y-2">
+                <a href="#dashboard" class="flex items-center px-4 py-2 text-gray-700 bg-red-100 rounded-lg">
+                    <i class="fas fa-tachometer-alt mr-3 animate-float"></i>Dashboard
+                </a>
+                <a href="#incidents" class="flex items-center px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-all hover:scale-105 hover:shadow-md group">
+                    <i class="fas fa-exclamation-triangle mr-3 group-hover:scale-110 transition-transform animate-float"></i>Incidents
+                </a>
+                <a href="#users" class="flex items-center px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-all hover:scale-105 hover:shadow-md group">
+                    <i class="fas fa-users mr-3 group-hover:scale-110 transition-transform animate-float"></i>Users
+                </a>
+                <a href="#tasks" class="flex items-center px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-all hover:scale-105 hover:shadow-md group">
+                    <i class="fas fa-tasks mr-3 group-hover:scale-110 transition-transform animate-float"></i>Tasks
+                </a>
+                <a href="#resources" class="flex items-center px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-all hover:scale-105 hover:shadow-md group">
+                    <i class="fas fa-boxes mr-3 group-hover:scale-110 transition-transform animate-float"></i>Resources
+                </a>
+                <a href="#reports" class="flex items-center px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-all hover:scale-105 hover:shadow-md group">
+                    <i class="fas fa-chart-bar mr-3 group-hover:scale-110 transition-transform animate-float"></i>Reports
+                </a>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 p-8">
+            <!-- Dashboard Overview -->
+            <div id="dashboard">
+                <h1 class="text-3xl font-bold text-gray-800 mb-6">Admin Dashboard</h1>
+
+                <!-- Key Metrics -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-red-600 hover:shadow-lg hover:scale-105 transition-all cursor-pointer group animate-slide-in-up">
+                        <div class="flex items-center">
+                            <i class="fas fa-exclamation-triangle text-2xl text-red-600 mr-4 group-hover:scale-110 transition-transform animate-float"></i>
+                            <div>
+                                <p class="text-sm text-gray-600 group-hover:text-red-600 transition-colors">Active Incidents</p>
+                                <p id="activeIncidents" class="text-2xl font-semibold group-hover:text-red-700 transition-colors">12</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-blue-600 hover:shadow-lg hover:scale-105 transition-all cursor-pointer group animate-slide-in-up">
+                        <div class="flex items-center">
+                            <i class="fas fa-users text-2xl text-blue-600 mr-4 group-hover:scale-110 transition-transform animate-float"></i>
+                            <div>
+                                <p class="text-sm text-gray-600 group-hover:text-blue-600 transition-colors">Active Users</p>
+                                <p id="activeUsers" class="text-2xl font-semibold group-hover:text-blue-700 transition-colors">1,247</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-yellow-600 hover:shadow-lg hover:scale-105 transition-all cursor-pointer group animate-slide-in-up">
+                        <div class="flex items-center">
+                            <i class="fas fa-tasks text-2xl text-yellow-600 mr-4 group-hover:scale-110 transition-transform animate-float"></i>
+                            <div>
+                                <p class="text-sm text-gray-600 group-hover:text-yellow-600 transition-colors">Pending Tasks</p>
+                                <p id="pendingTasks" class="text-2xl font-semibold group-hover:text-yellow-700 transition-colors">34</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-green-600 hover:shadow-lg hover:scale-105 transition-all cursor-pointer group animate-slide-in-up">
+                        <div class="flex items-center">
+                            <i class="fas fa-boxes text-2xl text-green-600 mr-4 group-hover:scale-110 transition-transform animate-float"></i>
+                            <div>
+                                <p class="text-sm text-gray-600 group-hover:text-green-600 transition-colors">Available Resources</p>
+                                <p id="availableResources" class="text-2xl font-semibold group-hover:text-green-700 transition-colors">156</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-lg shadow-md animate-slide-in-up">
+                        <h3 class="text-lg font-semibold mb-4">Incident Trends</h3>
+                        <canvas id="incidentChart"></canvas>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-md animate-slide-in-up">
+                        <h3 class="text-lg font-semibold mb-4">User Activity</h3>
+                        <canvas id="userActivityChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="bg-white p-6 rounded-lg shadow-md animate-slide-in-up">
+                    <h3 class="text-lg font-semibold mb-4">Quick Actions</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <button onclick="createIncident()" class="bg-red-600 hover:bg-red-700 text-white py-3 px-4 rounded-lg">
+                            <i class="fas fa-plus mr-2 animate-float"></i>Create Incident
+                        </button>
+                        <button onclick="sendAlert()" class="bg-yellow-600 hover:bg-yellow-700 text-white py-3 px-4 rounded-lg">
+                            <i class="fas fa-bell mr-2 animate-float"></i>Send Alert
+                        </button>
+                        <button onclick="generateReport()" class="bg-blue-600 hover:bg-blue-700 text-white py-3 px-4 rounded-lg">
+                            <i class="fas fa-file-alt mr-2 animate-float"></i>Generate Report
+                        </button>
+                        <button onclick="manageUsers()" class="bg-green-600 hover:bg-green-700 text-white py-3 px-4 rounded-lg">
+                            <i class="fas fa-user-cog mr-2 animate-float"></i>Manage Users
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Incidents Section -->
+            <div id="incidents" class="hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold">Incident Management</h2>
+                    <button onclick="createIncident()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg">
+                        <i class="fas fa-plus mr-2 animate-float"></i>New Incident
+                    </button>
+                </div>
+                <div class="bg-white rounded-lg shadow-md p-6 animate-slide-in-up">
+                    <div id="incidentsTable">
+                        <!-- Incidents will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users Section -->
+            <div id="users" class="hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold">User Management</h2>
+                    <button onclick="createUser()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">
+                        <i class="fas fa-user-plus mr-2 animate-float"></i>Add User
+                    </button>
+                </div>
+                <div class="bg-white rounded-lg shadow-md p-6 animate-slide-in-up">
+                    <div id="usersTable">
+                        <!-- Users will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tasks Section -->
+            <div id="tasks" class="hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold">Task Management</h2>
+                    <button onclick="createTask()" class="bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-2 rounded-lg">
+                        <i class="fas fa-plus mr-2 animate-float"></i>New Task
+                    </button>
+                </div>
+                <div class="bg-white rounded-lg shadow-md p-6 animate-slide-in-up">
+                    <div id="tasksTable">
+                        <!-- Tasks will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resources Section -->
+            <div id="resources" class="hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold">Resource Management</h2>
+                    <button onclick="addResource()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg">
+                        <i class="fas fa-plus mr-2 animate-float"></i>Add Resource
+                    </button>
+                </div>
+                <div class="bg-white rounded-lg shadow-md p-6 animate-slide-in-up">
+                    <div id="resourcesTable">
+                        <!-- Resources will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Section -->
+            <div id="reports" class="hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold">Reports & Analytics</h2>
+                    <div class="flex space-x-3">
+                        <button onclick="generateCustomReport()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-all hover:scale-105">
+                            <i class="fas fa-chart-line mr-2 animate-float"></i>Generate Report
+                        </button>
+                        <button onclick="exportAllReports()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition-all hover:scale-105">
+                            <i class="fas fa-download mr-2 animate-float"></i>Export All
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Analytics Overview Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-blue-600 hover:shadow-lg hover:scale-105 transition-all cursor-pointer animate-slide-in-up">
+                        <div class="flex items-center">
+                            <i class="fas fa-chart-bar text-2xl text-blue-600 mr-4 animate-float"></i>
+                            <div>
+                                <p class="text-sm text-gray-600">Total Reports</p>
+                                <p id="totalReports" class="text-2xl font-semibold text-gray-800">24</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-green-600 hover:shadow-lg hover:scale-105 transition-all cursor-pointer animate-slide-in-up">
+                        <div class="flex items-center">
+                            <i class="fas fa-clock text-2xl text-green-600 mr-4 animate-float"></i>
+                            <div>
+                                <p class="text-sm text-gray-600">Avg Response Time</p>
+                                <p id="avgResponseTime" class="text-2xl font-semibold text-gray-800">12m</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-yellow-600 hover:shadow-lg hover:scale-105 transition-all cursor-pointer animate-slide-in-up">
+                        <div class="flex items-center">
+                            <i class="fas fa-percentage text-2xl text-yellow-600 mr-4 animate-float"></i>
+                            <div>
+                                <p class="text-sm text-gray-600">Success Rate</p>
+                                <p id="successRate" class="text-2xl font-semibold text-gray-800">94%</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-purple-600 hover:shadow-lg hover:scale-105 transition-all cursor-pointer animate-slide-in-up">
+                        <div class="flex items-center">
+                            <i class="fas fa-users text-2xl text-purple-600 mr-4 animate-float"></i>
+                            <div>
+                                <p class="text-sm text-gray-600">People Helped</p>
+                                <p id="peopleHelped" class="text-2xl font-semibold text-gray-800">8,542</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Response Analytics Chart -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-lg shadow-md animate-slide-in-up">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-semibold">Response Analytics</h3>
+                            <div class="flex space-x-2">
+                                <button onclick="updateResponseChart('weekly')" class="px-3 py-1 text-xs bg-blue-100 text-blue-600 rounded-full hover:bg-blue-200 transition-colors">Weekly</button>
+                                <button onclick="updateResponseChart('monthly')" class="px-3 py-1 text-xs bg-gray-100 text-gray-600 rounded-full hover:bg-gray-200 transition-colors">Monthly</button>
+                                <button onclick="updateResponseChart('yearly')" class="px-3 py-1 text-xs bg-gray-100 text-gray-600 rounded-full hover:bg-gray-200 transition-colors">Yearly</button>
+                            </div>
+                        </div>
+                        <canvas id="responseAnalyticsChart" height="300"></canvas>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md animate-slide-in-up">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-semibold">Efficiency Metrics</h3>
+                            <button onclick="refreshEfficiencyMetrics()" class="px-3 py-1 text-xs bg-green-100 text-green-600 rounded-full hover:bg-green-200 transition-colors">
+                                <i class="fas fa-sync-alt mr-1"></i>Refresh
+                            </button>
+                        </div>
+                        <canvas id="efficiencyMetricsChart" height="300"></canvas>
+                    </div>
+                </div>
+
+                <!-- Report Generation Options -->
+                <div class="bg-white rounded-lg shadow-md p-6 animate-slide-in-up">
+                    <h3 class="text-lg font-semibold mb-4">Report Generation Options</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all cursor-pointer" onclick="generateSpecificReport('incident')">
+                            <div class="flex items-center mb-3">
+                                <i class="fas fa-exclamation-triangle text-red-600 text-xl mr-3 animate-float"></i>
+                                <h4 class="font-semibold">Incident Report</h4>
+                            </div>
+                            <p class="text-sm text-gray-600 mb-3">Comprehensive analysis of all incidents, response times, and outcomes</p>
+                            <button class="w-full bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded-lg text-sm transition-all hover:scale-105">
+                                Generate Report
+                            </button>
+                        </div>
+
+                        <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all cursor-pointer" onclick="generateSpecificReport('user')">
+                            <div class="flex items-center mb-3">
+                                <i class="fas fa-users text-blue-600 text-xl mr-3 animate-float"></i>
+                                <h4 class="font-semibold">User Activity Report</h4>
+                            </div>
+                            <p class="text-sm text-gray-600 mb-3">Detailed analysis of user engagement, roles, and activity patterns</p>
+                            <button class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg text-sm transition-all hover:scale-105">
+                                Generate Report
+                            </button>
+                        </div>
+
+                        <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all cursor-pointer" onclick="generateSpecificReport('resource')">
+                            <div class="flex items-center mb-3">
+                                <i class="fas fa-boxes text-green-600 text-xl mr-3 animate-float"></i>
+                                <h4 class="font-semibold">Resource Utilization</h4>
+                            </div>
+                            <p class="text-sm text-gray-600 mb-3">Analysis of resource allocation, usage efficiency, and availability</p>
+                            <button class="w-full bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-lg text-sm transition-all hover:scale-105">
+                                Generate Report
+                            </button>
+                        </div>
+
+                        <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all cursor-pointer" onclick="generateSpecificReport('performance')">
+                            <div class="flex items-center mb-3">
+                                <i class="fas fa-tachometer-alt text-purple-600 text-xl mr-3 animate-float"></i>
+                                <h4 class="font-semibold">Performance Metrics</h4>
+                            </div>
+                            <p class="text-sm text-gray-600 mb-3">System performance, response times, and operational efficiency</p>
+                            <button class="w-full bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded-lg text-sm transition-all hover:scale-105">
+                                Generate Report
+                            </button>
+                        </div>
+
+                        <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all cursor-pointer" onclick="generateSpecificReport('financial')">
+                            <div class="flex items-center mb-3">
+                                <i class="fas fa-dollar-sign text-yellow-600 text-xl mr-3 animate-float"></i>
+                                <h4 class="font-semibold">Financial Summary</h4>
+                            </div>
+                            <p class="text-sm text-gray-600 mb-3">Budget utilization, cost analysis, and financial transparency</p>
+                            <button class="w-full bg-yellow-600 hover:bg-yellow-700 text-white py-2 px-4 rounded-lg text-sm transition-all hover:scale-105">
+                                Generate Report
+                            </button>
+                        </div>
+
+                        <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all cursor-pointer" onclick="generateSpecificReport('custom')">
+                            <div class="flex items-center mb-3">
+                                <i class="fas fa-cogs text-gray-600 text-xl mr-3 animate-float"></i>
+                                <h4 class="font-semibold">Custom Report</h4>
+                            </div>
+                            <p class="text-sm text-gray-600 mb-3">Create custom reports with specific parameters and filters</p>
+                            <button class="w-full bg-gray-600 hover:bg-gray-700 text-white py-2 px-4 rounded-lg text-sm transition-all hover:scale-105">
+                                Customize Report
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Reports -->
+                <div class="bg-white rounded-lg shadow-md p-6 mt-6 animate-slide-in-up">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold">Recent Reports</h3>
+                        <button onclick="refreshRecentReports()" class="text-blue-600 hover:text-blue-800 text-sm">
+                            <i class="fas fa-sync-alt mr-1"></i>Refresh
+                        </button>
+                    </div>
+                    <div id="recentReportsList">
+                        <!-- Recent reports will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- New Incident Modal -->
+    <div id="newIncidentModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden z-50">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-lg shadow-xl max-w-md w-full">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h3 class="text-lg font-medium text-gray-900">Create New Incident</h3>
+                    <button onclick="closeModal('newIncidentModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <form id="newIncidentForm" class="px-6 py-4">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Title</label>
+                            <input type="text" id="incidentTitle" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-red-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Type</label>
+                            <select id="incidentType" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-red-500" required>
+                                <option value="">Select Type</option>
+                                <option value="flood">Flood</option>
+                                <option value="earthquake">Earthquake</option>
+                                <option value="fire">Fire</option>
+                                <option value="storm">Storm</option>
+                                <option value="landslide">Landslide</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Severity</label>
+                            <select id="incidentSeverity" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-red-500" required>
+                                <option value="">Select Severity</option>
+                                <option value="low">Low</option>
+                                <option value="medium">Medium</option>
+                                <option value="high">High</option>
+                                <option value="critical">Critical</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Location</label>
+                            <input type="text" id="incidentLocation" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-red-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Description</label>
+                            <textarea id="incidentDescription" rows="3" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-red-500"></textarea>
+                        </div>
+                    </div>
+                    <div class="flex justify-end space-x-3 mt-6">
+                        <button type="button" onclick="closeModal('newIncidentModal')" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 border border-gray-300 rounded-md hover:bg-gray-200">
+                            Cancel
+                        </button>
+                        <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-red-600 border border-transparent rounded-md hover:bg-red-700">
+                            Create Incident
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- New User Modal -->
+    <div id="newUserModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden z-50">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-lg shadow-xl max-w-md w-full">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h3 class="text-lg font-medium text-gray-900">Add New User</h3>
+                    <button onclick="closeModal('newUserModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <form id="newUserForm" class="px-6 py-4">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Full Name</label>
+                            <input type="text" id="userName" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Email</label>
+                            <input type="email" id="userEmail" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Role</label>
+                            <select id="userRole" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                <option value="">Select Role</option>
+                                <option value="admin">Admin</option>
+                                <option value="government">Government</option>
+                                <option value="ngo">NGO</option>
+                                <option value="volunteer">Volunteer</option>
+                                <option value="rescue">Rescue Team</option>
+                                <option value="supplier">Supplier</option>
+                                <option value="citizen">Citizen</option>
+                                <option value="donor">Donor</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Phone</label>
+                            <input type="tel" id="userPhone" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+                    <div class="flex justify-end space-x-3 mt-6">
+                        <button type="button" onclick="closeModal('newUserModal')" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 border border-gray-300 rounded-md hover:bg-gray-200">
+                            Cancel
+                        </button>
+                        <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md hover:bg-blue-700">
+                            Add User
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Task Modal -->
+    <div id="newTaskModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden z-50">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-lg shadow-xl max-w-md w-full">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h3 class="text-lg font-medium text-gray-900">Create New Task</h3>
+                    <button onclick="closeModal('newTaskModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <form id="newTaskForm" class="px-6 py-4">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Task Title</label>
+                            <input type="text" id="taskTitle" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Priority</label>
+                            <select id="taskPriority" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-500" required>
+                                <option value="">Select Priority</option>
+                                <option value="low">Low</option>
+                                <option value="medium">Medium</option>
+                                <option value="high">High</option>
+                                <option value="urgent">Urgent</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Assign To</label>
+                            <select id="taskAssignee" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-500" required>
+                                <option value="">Select Team</option>
+                                <option value="admin">Admin Team</option>
+                                <option value="government">Government Team</option>
+                                <option value="ngo">NGO Team</option>
+                                <option value="rescue">Rescue Team</option>
+                                <option value="volunteer">Volunteer Team</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Due Date</label>
+                            <input type="date" id="taskDueDate" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Description</label>
+                            <textarea id="taskDescription" rows="3" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-500"></textarea>
+                        </div>
+                    </div>
+                    <div class="flex justify-end space-x-3 mt-6">
+                        <button type="button" onclick="closeModal('newTaskModal')" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 border border-gray-300 rounded-md hover:bg-gray-200">
+                            Cancel
+                        </button>
+                        <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-yellow-600 border border-transparent rounded-md hover:bg-yellow-700">
+                            Create Task
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Resource Modal -->
+    <div id="newResourceModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden z-50">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-lg shadow-xl max-w-md w-full">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h3 class="text-lg font-medium text-gray-900">Add New Resource</h3>
+                    <button onclick="closeModal('newResourceModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <form id="newResourceForm" class="px-6 py-4">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Resource Name</label>
+                            <input type="text" id="resourceName" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Type</label>
+                            <select id="resourceType" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-500" required>
+                                <option value="">Select Type</option>
+                                <option value="food">Food</option>
+                                <option value="medical">Medical</option>
+                                <option value="water">Water</option>
+                                <option value="shelter">Shelter</option>
+                                <option value="equipment">Equipment</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Quantity</label>
+                            <input type="number" id="resourceQuantity" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Location</label>
+                            <input type="text" id="resourceLocation" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Description</label>
+                            <textarea id="resourceDescription" rows="3" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-500"></textarea>
+                        </div>
+                    </div>
+                    <div class="flex justify-end space-x-3 mt-6">
+                        <button type="button" onclick="closeModal('newResourceModal')" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 border border-gray-300 rounded-md hover:bg-gray-200">
+                            Cancel
+                        </button>
+                        <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-green-600 border border-transparent rounded-md hover:bg-green-700">
+                            Add Resource
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Send Alert Modal -->
+    <div id="sendAlertModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden z-50">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-lg shadow-xl max-w-md w-full">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h3 class="text-lg font-medium text-gray-900">Send Emergency Alert</h3>
+                    <button onclick="closeModal('sendAlertModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <form id="sendAlertForm" class="px-6 py-4">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Alert Type</label>
+                            <select id="alertType" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-500" required>
+                                <option value="">Select Type</option>
+                                <option value="emergency">Emergency</option>
+                                <option value="warning">Warning</option>
+                                <option value="info">Information</option>
+                                <option value="all_clear">All Clear</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Target Audience</label>
+                            <select id="alertAudience" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-500" required>
+                                <option value="">Select Audience</option>
+                                <option value="all">All Users</option>
+                                <option value="government">Government Agencies</option>
+                                <option value="ngo">NGOs</option>
+                                <option value="rescue">Rescue Teams</option>
+                                <option value="volunteer">Volunteers</option>
+                                <option value="citizen">Citizens</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Message</label>
+                            <textarea id="alertMessage" rows="4" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-500" placeholder="Enter alert message..." required></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Location (Optional)</label>
+                            <input type="text" id="alertLocation" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-500" placeholder="Specific location if applicable">
+                        </div>
+                    </div>
+                    <div class="flex justify-end space-x-3 mt-6">
+                        <button type="button" onclick="closeModal('sendAlertModal')" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 border border-gray-300 rounded-md hover:bg-gray-200">
+                            Cancel
+                        </button>
+                        <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-yellow-600 border border-transparent rounded-md hover:bg-yellow-700">
+                            Send Alert
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Report Modal -->
+    <div id="customReportModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden z-50">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-lg shadow-xl max-w-2xl w-full">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h3 class="text-lg font-medium text-gray-900">Custom Report Generator</h3>
+                    <button onclick="closeModal('customReportModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <form id="customReportForm" class="px-6 py-4">
+                    <div class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Report Name</label>
+                                <input type="text" id="reportName" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Enter report name" required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Report Type</label>
+                                <select id="reportType" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                    <option value="">Select Type</option>
+                                    <option value="summary">Summary Report</option>
+                                    <option value="detailed">Detailed Analysis</option>
+                                    <option value="comparison">Comparison Report</option>
+                                    <option value="trend">Trend Analysis</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-3">Data Sources</label>
+                            <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="form-checkbox h-4 w-4 text-blue-600" checked>
+                                    <span class="ml-2 text-sm text-gray-700">Incidents</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="form-checkbox h-4 w-4 text-blue-600">
+                                    <span class="ml-2 text-sm text-gray-700">Users</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="form-checkbox h-4 w-4 text-blue-600">
+                                    <span class="ml-2 text-sm text-gray-700">Resources</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="form-checkbox h-4 w-4 text-blue-600">
+                                    <span class="ml-2 text-sm text-gray-700">Tasks</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="form-checkbox h-4 w-4 text-blue-600">
+                                    <span class="ml-2 text-sm text-gray-700">Performance</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="form-checkbox h-4 w-4 text-blue-600">
+                                    <span class="ml-2 text-sm text-gray-700">Financial</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Date Range</label>
+                                <select id="dateRange" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                    <option value="7days">Last 7 days</option>
+                                    <option value="30days">Last 30 days</option>
+                                    <option value="3months">Last 3 months</option>
+                                    <option value="6months">Last 6 months</option>
+                                    <option value="1year">Last year</option>
+                                    <option value="custom">Custom range</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Output Format</label>
+                                <select id="outputFormat" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                    <option value="pdf">PDF Document</option>
+                                    <option value="excel">Excel Spreadsheet</option>
+                                    <option value="csv">CSV Data</option>
+                                    <option value="dashboard">Interactive Dashboard</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Additional Filters (Optional)</label>
+                            <textarea id="additionalFilters" rows="3" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Enter specific filters or criteria for the report..."></textarea>
+                        </div>
+
+                        <div class="flex items-center">
+                            <input type="checkbox" id="scheduleReport" class="form-checkbox h-4 w-4 text-blue-600">
+                            <label for="scheduleReport" class="ml-2 text-sm text-gray-700">Schedule this report to run automatically</label>
+                        </div>
+                    </div>
+                    <div class="flex justify-end space-x-3 mt-6">
+                        <button type="button" onclick="closeModal('customReportModal')" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 border border-gray-300 rounded-md hover:bg-gray-200">
+                            Cancel
+                        </button>
+                        <button type="button" onclick="previewCustomReport()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
+                            Preview
+                        </button>
+                        <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md hover:bg-blue-700">
+                            Generate Report
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/admin.js"></script>
+</body>
+</html>
